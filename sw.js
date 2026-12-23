@@ -1,3 +1,4 @@
+// Resumable downloads, revision 2
 const name='winter-snow-33fd233abcf6';
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);

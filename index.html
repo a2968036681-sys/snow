@@ -26,17 +26,66 @@ async function openSnow(){
  const secret=await crypto.subtle.importKey('raw',code,'AES-GCM',false,['decrypt']);
  let cache=null;
  try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});cache=await caches.open(cacheName)}}catch{}
- let bytes=0;
+ const sizes=[5939980,5939981,5939980,5939981];
+ const total=sizes.reduce((a,b)=>a+b);
+ const positions=[0,0,0,0];
+ function report(i,n){
+  positions[i]=n;
+  bar.value=98*positions.reduce((a,b)=>a+b)/total;
+  msg.textContent='正在加载冬日小镇 · '+Math.floor(bar.value)+'%'
+ }
+ async function segment(url,i,start,end){
+  const id=url+'&offset='+start;
+  const hit=await cache?.match(id).catch(()=>null);
+  if(hit){
+   const blob=await hit.blob();
+   if(blob.size===end-start+1)return blob
+  }
+  for(let trial=0;trial<5;trial++){
+   const ctrl=new AbortController();
+   let timer;
+   function reset(){clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),18000)}
+   try{
+    reset();
+    const r=await fetch(url,{headers:{Range:'bytes='+start+'-'+end},signal:ctrl.signal,cache:'no-store'});
+    if(!r.ok)throw Error();
+    const whole=r.status===200;
+    const length=whole?sizes[i]:end-start+1;
+    if(!whole&&r.headers.get('Content-Range')!=='bytes '+start+'-'+end+'/'+sizes[i])throw Error();
+    const reader=r.body.getReader(),blocks=[];
+    let received=0;
+    for(;;){
+     const {value,done}=await reader.read();if(done)break;
+     reset();blocks.push(value);received+=value.byteLength;report(i,Math.max(positions[i],(whole?0:start)+received))
+    }
+    if(received!==length)throw Error();
+    const blob=new Blob(blocks);
+    if(!whole&&cache)await cache.put(id,new Response(blob)).catch(()=>{});
+    return blob
+   }catch(e){
+    ctrl.abort();if(trial===4)throw Error('下载中断，请检查网络后重试。已缓存的部分会保留。');
+    await new Promise(r=>setTimeout(r,550*(trial+1)))
+   }finally{clearTimeout(timer)}
+  }
+ }
  const chunks=await Promise.all(parts.map(async (url,i)=>{
   const hit=await cache?.match(url).catch(()=>null);
-  const r=hit||await fetch(url);
-  if(!r.ok)throw Error('请检查网络后再试一次。');
-  const reader=r.body.getReader(),blocks=[];
-  for(;;){const {value,done}=await reader.read();if(done)break;blocks.push(value);bytes+=value.byteLength;bar.value=Math.min(96,bytes/260000);msg.textContent='正在加载冬日小镇 · '+Math.floor(bar.value)+'%'}
-  const blob=new Blob(blocks);
-  if(!hit&&cache)await cache.put(url,new Response(blob)).catch(()=>{});
-  return blob
+  if(hit){
+   const blob=await hit.blob();
+   if(blob.size===sizes[i]){report(i,blob.size);return blob}
+  }
+  const step=786432,all=[];
+  for(let offset=0;offset<sizes[i];offset+=step){
+   const blob=await segment(url,i,offset,Math.min(offset+step,sizes[i])-1);
+   if(blob.size===sizes[i]){
+    if(cache)await cache.put(url,new Response(blob)).catch(()=>{});
+    report(i,blob.size);return blob
+   }
+   all.push(blob);report(i,offset+blob.size)
+  }
+  return new Blob(all)
  }));
+
  msg.textContent='正在点亮圣诞树…';bar.value=99;
  const data=new Uint8Array(await new Blob(chunks).arrayBuffer());
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.subarray(12));
