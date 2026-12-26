@@ -1,0 +1,289 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>只属于你的雪</title>
+<style>
+    html, body { margin: 0; min-height: 100%; background: #000; }
+    body { display: grid; height: 100vh; height: 100dvh; place-items: center; overflow: hidden; }
+    main { position: relative; width: min(100vw, 177.7778vh); width: min(100vw, 177.7778dvh); aspect-ratio: 16 / 9; container-type: inline-size; }
+    canvas, .snow { position: absolute; inset: 0; width: 100%; height: 100%; }
+    main {background:radial-gradient(ellipse at 43% 61%,#240b20,#090410 55%,#030206);overflow:hidden}
+    .greeting {position:absolute;left:65%;top:30%;opacity:0;color:#fff0fa;text-shadow:0 0 1.4cqw #ff85c9;pointer-events:none}
+    h1 {margin:0;font:italic 4.5cqw/.99 Georgia,serif}
+    p {font:1.5cqw/1.9 "KaiTi",serif;margin:1.5cqw 0}
+    #room {position:absolute;inset:0;opacity:0;background:center/100% 100% no-repeat}
+    nav {position:absolute;right:1.5%;bottom:2%;display:flex;gap:6px;opacity:.32;transition:opacity .3s}
+    nav:hover,nav:focus-within,main.awake nav {opacity:1}
+    button {border:1px solid #ffe5bf60;background:#160f15cc;color:#fff1dc;border-radius:20px;padding:8px 14px;font:clamp(11px,1cqw,15px) "Microsoft YaHei",sans-serif;cursor:pointer}
+    button:hover {background:#643747}
+    [hidden]{display:none}
+    #letter {position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 53%,#59203788,transparent 66%);perspective:120cqw}
+    #letter[hidden]{display:none}
+    #openLetter {position:relative;width:36cqw;aspect-ratio:1.68;padding:0;border:0;border-radius:.36cqw;background:#b88270;box-shadow:0 2cqw 4cqw #03000599;transform:translateY(1cqw) rotate(-3deg);transition:transform .45s}
+    #openLetter:hover {transform:translateY(.35cqw) rotate(-1deg)}
+    #openLetter:focus-visible {outline:2px solid #ffe7b5;outline-offset:8px}
+    #openLetter span {display:block;position:absolute}
+    .lining,.flap,.pocket,.fold {inset:0;border-radius:inherit}
+    .lining {background:repeating-linear-gradient(45deg,#7c1e31 0 5px,#89263b 5px 6px)}
+    .pocket {background:linear-gradient(90deg,#edd2b5,#fff0d9 44%,#e5c1a1);clip-path:polygon(0 0,50% 64%,100% 0,100% 100%,0 100%)}
+    .fold {clip-path:polygon(0 100%,50% 40%,100% 100%);background:linear-gradient(#ddae89,#fff0d5 66%,#f3ddc0)}
+    .flap {transform-origin:top center;clip-path:polygon(0 0,100% 0,50% 64%);background:#ae784a;z-index:3}
+    .flap:before,.flap:after {content:"";position:absolute;inset:0;clip-path:inherit;background:linear-gradient(#fff3dc,#edcfae);transform:translateY(-.2cqw)}
+    .flap:after {background:linear-gradient(#fff5e1,#f3d6b4);transform:translateY(-.65cqw);border-bottom:1px solid gold}
+    .seal {z-index:4;left:42%;top:46%;width:16%;aspect-ratio:1;border-radius:49% 53% 46% 52%;background:radial-gradient(circle at 40% 35%,#c24447,#8b142b 60%,#641225);box-shadow:inset .15cqw .15cqw .3cqw #f38b76,inset -.2cqw -.24cqw .35cqw #440613,0 .3cqw .5cqw #501b1b66}
+    .seal svg {width:78%;height:78%;margin:10%;border-radius:50%;box-shadow:inset 0 0 .35cqw #470817,0 .1cqw .1cqw #e17c6f}
+    .recipient,.hint {width:100%;left:0;text-align:center;color:#f9e1c1}
+    .recipient {top:-33%;font:2.5cqw STKaiti,KaiTi,serif;letter-spacing:.14em}
+    .hint {top:122%;font:1.28cqw "Microsoft YaHei",sans-serif;letter-spacing:.25em}
+    .card {inset:4% 4% 3%;background:linear-gradient(135deg,#fffaec,#f9e8cf);color:#672235;box-shadow:0 .3cqw 1cqw #330c1a44;outline:1px solid #bb905b;outline-offset:-.62cqw;opacity:0}
+    .card b,.card em,.card small {display:block}
+    .card b {margin:7% 0 4%;font:italic 2.65cqw Georgia,serif}
+    .card em {font:1.42cqw/1.85 KaiTi,serif;letter-spacing:.05em}
+    .card small {margin-top:5%;font:italic 1.33cqw Georgia,serif;color:#99623f}
+    #letter.unfold #openLetter {transform:translateY(5cqw);cursor:default;background:transparent;box-shadow:none}
+    .unfold .recipient,.unfold .hint,.unfold .seal {opacity:0;transition:opacity .32s}
+    .unfold .flap {animation:lift .85s .18s both}
+    .unfold .card {animation:pull 1.65s .78s both}
+    .unfold .pocket,.unfold .fold,.unfold .lining {animation:sink 1s 1.46s both}
+    #letter.unfold {animation:leave 1s 5.1s forwards}
+    @keyframes lift {0%{transform:rotateX(0)}55%{opacity:1}100%{transform:rotateX(180deg);opacity:0}}
+    @keyframes pull {0%{opacity:0;transform:translateY(0)}15%{opacity:1}55%{transform:translateY(-73%) rotate(2deg)}100%{opacity:1;transform:translateY(-25%) scale(1.24)}}
+    @keyframes sink {to{transform:translateY(95%);opacity:0}}
+    @keyframes leave {to{opacity:0;transform:translateY(-2cqw);filter:blur(.45cqw)}}
+    @media(max-width:700px){#letter{zoom:1}.hint{font-size:2cqw}.recipient{font-size:3cqw}}
+    @media(prefers-reduced-motion:reduce){.unfold .card,.unfold .flap,.unfold .pocket,.unfold .fold,.unfold .lining{animation-duration:.01s;animation-delay:0s}#letter.unfold{animation-duration:.1s}}
+  
+.polaroid{position:absolute;aspect-ratio:1/1.19;border-radius:1px;padding:0;border:0;background:linear-gradient(120deg,#fff6dd,#d6bd94);box-shadow:0 .4cqw .7cqw #120500c4;transform-origin:50% 0;transform:rotate(var(--tilt));transition:scale .32s,filter .32s}
+.polaroid canvas{left:6%;top:5%;width:88%;height:auto}
+.polaroid:before,.polaroid:after{content:'';position:absolute;left:49%;width:2%;height:32%;bottom:100%;background:#d69942}
+.polaroid:after{left:45%;width:10%;height:18%;bottom:91%;background:linear-gradient(90deg,#89501b,#efc579,#975422);box-shadow:1px 1px 3px #3218}
+.polaroid:hover,.polaroid:focus-visible{scale:1.29;z-index:2;filter:brightness(1.15)}
+@keyframes sway{from{transform:rotate(calc(var(--tilt) - 1.7deg))}to{transform:rotate(calc(var(--tilt) + 1.7deg))}}
+dialog{padding:12px;background:#fff5df;color:#522a18;border:0;border-radius:4px;text-align:center;box-shadow:0 18px 70px #0009}
+dialog::backdrop{background:#100704a8;backdrop-filter:blur(9px)}
+dialog canvas{position:static;display:block;width:min(76vw,65dvh,640px);height:auto}
+dialog div{margin:12px;font:18px KaiTi,serif}
+dialog button{background:transparent;color:#753d25;border-color:#b48d65;border-radius:6px;font-size:13px}
+dialog button:hover{background:#ead5b8}
+@media(prefers-reduced-motion:reduce){.polaroid{animation:none}}
+#room.live>canvas:first-child,#room.live .polaroid{display:none}
+.tip3d{position:absolute;top:3%;left:50%;transform:translateX(-50%);color:#ffebc8;background:#170d09db;border:1px solid #efbb754d;border-radius:30px;padding:.52em 1.2em;font:clamp(10px,1.1cqw,17px) "Microsoft YaHei";pointer-events:none;white-space:nowrap}
+@media(max-width:950px){.tip3d{bottom:auto;top:3%}nav button{padding:5px 7px}}
+
+#visit,#returnRoom,#skyHint{position:absolute;z-index:4;color:#fff5df;border:1px solid #ffe6c170;background:#10172baf;backdrop-filter:blur(8px);font:clamp(11px,1.1cqw,18px) "Microsoft YaHei";border-radius:30px;white-space:nowrap;padding:.6em 1.1em}
+#visit{top:30%;left:90%;transform:translate(-50%,-50%);box-shadow:0 0 20px #ffda9938}
+#returnRoom{top:4%;left:2.3%}
+#skyHint{bottom:5%;left:50%;transform:translateX(-50%);pointer-events:none}
+#visit:hover,#returnRoom:hover{background:#4f3455de;border-color:#ffedca}
+#lake{background:center/100% 100% no-repeat;z-index:3;cursor:crosshair;touch-action:manipulation}
+
+#walk{z-index:3;touch-action:none;cursor:grab}#walk:active{cursor:grabbing}
+#walking{position:absolute;z-index:4;top:4%;right:2.3%;display:flex;gap:8px}
+#walking[hidden]{display:none}
+#walking button{font:clamp(11px,1.1cqw,18px) "Microsoft YaHei";color:#fff5df;padding:.6em 1.1em;background:#10172baf;border-color:#ffe6c170;backdrop-filter:blur(8px)}
+#walking button:hover{background:#433051}
+#stick{display:none;position:absolute;right:78cqw;top:35cqw;width:14cqw;height:14cqw;align-items:center;justify-content:center;border-radius:50%;border:1px solid #fff7;background:#10204366;touch-action:none}
+#stick i{width:40%;height:40%;background:#fff9;border-radius:50%}
+@media(pointer:coarse),(max-width:850px){#stick{display:flex}#skyHint{bottom:3%;font-size:10px}}
+.outside .tip3d{display:none}
+
+
+.greeting{left:62.5%;top:14%;white-space:nowrap}
+.greeting h1{font:4.86cqw/1.25 Vibes,Georgia,serif;color:#fff5f9;text-shadow:0 0 .28cqw #ffb3d2,0 0 1.55cqw #ff4f9a}
+.greeting p{font:1.04cqw Georgia,serif;letter-spacing:.38cqw;color:#ffdbdf;margin:.25cqw 0}
+main.dust{background:radial-gradient(ellipse at 41% 73%,#210d1f,transparent 45%),linear-gradient(#080810 1%,#221222 33%,#0c0912 42%,#100913 100%)}
+#scene{touch-action:none}
+#dustTools{position:absolute;left:2%;bottom:2%;opacity:.64}
+#dustTools:hover{opacity:1}
+
+main.dust nav{opacity:1;align-items:center}
+main.dust nav #switch,#visit{color:#fff0d4;border:1px solid #f9d69bba;font:clamp(12px,1.14cqw,18px) "Microsoft YaHei",sans-serif;letter-spacing:.03em;padding:.64em 1.15em;box-shadow:0 0 1.35em #ffc99b33,inset 0 0 .85em #ffd4ab1c;background:linear-gradient(115deg,#422238f5,#271a30f5)}
+main.dust nav #switch:hover,#visit:hover{background:#74374f}
+main.dust nav{bottom:3.5%;right:3%}
+#visit{transform:translate(-50%,-50%);margin-left:0} #room.live #visit{width:max-content;max-width:44%;white-space:normal}
+@media(max-width:760px){
+main.dust nav #switch,#visit{padding:.53em .8em;font-size:clamp(10px,1.6cqw,12px)}
+main.dust nav{right:1.5%;bottom:2%}
+main.dust nav button,#dustTools button{font-size:clamp(9px,1.5cqw,12px);padding:.5em .55em}
+}
+#sound,#journey,#ending{position:absolute;z-index:7}
+#sound{top:4%;left:2.3%;font-size:clamp(10px,1.04cqw,16px);padding:.6em 1.1em;color:#ffe7c5;background:#10091bbb;transition:opacity .6s}
+main:has(.outside) #sound{left:50%;transform:translateX(-50%)}
+main:has(.ending) #sound{left:auto;right:2%;transform:none}
+#journey{right:2.3%;bottom:4%;gap:6px;display:flex}
+#journey[hidden],#ending[hidden]{display:none}
+#journey button,#resume{font:clamp(11px,1.08cqw,17px) "Microsoft YaHei";padding:.62em 1.1em;backdrop-filter:blur(8px);background:#10172baa;border-color:#ffe6c177}
+#journey #special{background:#5a263bbc}
+#journey button:hover,#resume:hover{background:#72344b}
+#ending{inset:0;pointer-events:none;background:radial-gradient(ellipse,#0000 48%,#10061f55 100%);color:#fff6e6}
+#resume{position:absolute;right:2.3%;bottom:4%;pointer-events:auto}
+#dedication{position:absolute;inset:auto 0 12%;text-align:center;font:2.25cqw/1.65 STKaiti,KaiTi,serif;white-space:pre-line;letter-spacing:.12em;text-shadow:0 1px 7px #130515,0 0 1em #fe909f,0 0 .18em #000}
+#dedication.count{bottom:36%;font:10cqw Georgia;letter-spacing:0}
+#dedication.title{font-size:3.3cqw}
+#room.ending #skyHint{display:none}
+#room::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 46% 49%,transparent 47%,#13051352 101%)}
+#journey,#walking,#returnRoom,#visit,nav,#dustTools{transition:opacity .65s}
+main:not(.awake) :is(#journey,#walking,#returnRoom,#visit,#sound,#dustTools,nav):not(:hover):not(:focus-visible){opacity:.35}
+main:not(.awake) #stick{opacity:1}
+main.awake #journey,main.awake #walking,main.awake #returnRoom,main.awake #sound{opacity:1}
+#skyHint{bottom:13%}
+@media(max-width:840px),(pointer:coarse){
+ #journey{gap:3px}
+ #sound,#journey button,#walking button,#returnRoom,#resume{font-size:clamp(9px,1.43cqw,14px);padding:.52em .71em}
+ #skyHint{bottom:17%;white-space:normal;max-width:55%;text-align:center}
+ main:has(.outside) #sound{left:34%}
+ main:not(.awake) :is(#walking,#journey,#returnRoom,nav){opacity:.7}
+}
+@media(max-width:560px){#journey button,#walking button,#returnRoom,#sound{font-size:9px;padding:4px 6px}#returnRoom{left:1%}#walking{gap:3px;right:1%}#sound{top:3%}#journey{bottom:2%}}
+#dedication.closing{font:5.5cqw Vibes,Georgia,serif;letter-spacing:0}
+main:has(.outside) #skyHint{top:auto;bottom:13%;max-width:70%;line-height:1.45}
+main:has(.outside) #sound{max-width:20%}
+@media(max-width:580px){main:has(.outside) #skyHint{bottom:18%;max-width:57%}.tip3d{top:22%}}
+#deckMenu{position:absolute;z-index:7;top:4%;left:max(11%,96px);border:1px solid #ffe5bf66;color:#ffe4b9;background:#200f18bb;font-size:clamp(10px,1.04cqw,16px);padding:.6em 1.1em;transition:opacity .65s}
+main:not(.awake) #deckMenu:not(:hover,:focus-visible){opacity:.48}
+main:has(.outside) #deckMenu,main:has(#letter:not([hidden])) #deckMenu{display:none}
+.nightbox{box-sizing:border-box;width:min(424px,92vw);max-height:93dvh;background:radial-gradient(ellipse at top left,#663039,#280f20 65%);border:1px solid #e5bf8c88;border-radius:15px;padding:clamp(17px,4vmin,34px);color:#fff2d7;box-shadow:0 14px 85px #0d040c99}
+.nightbox em{font:italic 19px Georgia,serif;color:#efc184}
+.nightbox h2{font:normal 26px/1.4 "KaiTi",serif;letter-spacing:.09em;margin:7px 0 10px}
+.nightbox section{display:flex;align-items:center;gap:6%;text-align:left}
+.nightbox img{width:35%;box-shadow:3px 6px 20px #10010788}
+.nightbox small,.nightbox output,.nightbox a{display:block;font:12px/1.6 'Microsoft YaHei',sans-serif;color:#efd7be}
+.nightbox footer{display:flex;justify-content:center;gap:7px;margin:15px 0}
+.nightbox footer:has(button:first-child[hidden]){display:none}
+.nightbox a{color:#e4b786;margin-top:12px;text-decoration:none}
+.nightbox button{color:inherit;border-radius:22px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.nightbox button:first-child:not(.cross),.nightbox button:hover{background:#ffdfb2;color:#4e1923}
+.nightbox .cross{position:absolute;right:7px;top:7px;font-size:20px;padding:2px 8px;border:0}
+.nightbox textarea{font:16px/1.6 "KaiTi",serif;background:#fff3dc;color:#4a1721;box-sizing:border-box;width:100%;resize:none;height:6em;border-radius:6px;padding:10px;margin:6px 0 13px;user-select:text}
+#room.ending #returnRoom{z-index:8}
+#afterSnow{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 117%,#572237,transparent 49%),radial-gradient(ellipse at 50% 15%,#372338,#100f22 50%,#050610)}
+#afterSnow canvas{filter:drop-shadow(0 0 5px #ffb95780)}
+#snowWords{position:absolute;top:33%;width:100%;font:1.55cqw/1.96 "STKaiti","KaiTi",serif;letter-spacing:.09em;text-align:center;color:#fff2da}
+#snowWords div:last-child{color:#ffda9d;letter-spacing:.18em;margin-top:.68em;font-size:1.13em}
+#nextWinter{position:absolute;left:50%;bottom:5%;transform:translateX(-50%) rotate(-4deg);width:10cqw;height:5.4cqw;border-radius:.25cqw;padding:2.8cqw 0 0;background:linear-gradient(151deg,transparent 49%,#c4906b 50%,transparent 52%) left top/50% 57% no-repeat,linear-gradient(209deg,transparent 49%,#c4906b 50%,transparent 52%) right top/50% 57% no-repeat,linear-gradient(#ffeaca,#e8b889);color:#74372d;font:1.16cqw KaiTi,serif;letter-spacing:.2em;pointer-events:auto;box-shadow:0 0 3cqw #ffbf7244;transition:transform .5s}
+#nextWinter:hover{transform:translateX(-50%) scale(1.12)}
+#nextWinter i{position:absolute;top:25%;left:42%;width:16%;aspect-ratio:1;border-radius:50%;background:#93212a;color:#f9d691;font:normal .86cqw/1.6cqw Georgia;letter-spacing:0;box-shadow:0 2px 3px #39000b66}
+#journey #starWish{color:#ffe2ab}
+@media(max-width:640px){.nightbox button{padding:7px;font-size:12px}#deckMenu{left:84px;padding:.52em .7em}#snowWords{font-size:1.95cqw;line-height:1.55}#nextWinter{scale:1.15;transform-origin:0 100%}}main.dust{background:radial-gradient(ellipse at 45% 88%,#41152f55,transparent 57%),radial-gradient(ellipse at 22% 0,#35152e77,transparent 57%),#080510}
+main:not(.awake) :is(nav,#sound,#deckMenu,#visit,#returnRoom,#walking,#journey,#dustTools,#resume,#sideTrips):not(:focus-visible):not(:focus-within){opacity:0!important;pointer-events:none}
+main:not(.awake) :is(#walking,#journey,#sideTrips,nav,#dustTools) button{pointer-events:none}
+main:not(.awake) #returnRoom:focus:not(:focus-visible){opacity:0!important;pointer-events:none}
+main.awake :is(nav,#sideTrips,#resume,#dustTools,#visit){opacity:1}
+#resume,#sideTrips{transition:opacity .5s}
+main:not(.awake) #skyHint,main:not(.awake) .tip3d{opacity:0}
+main:not(.awake) #journey:focus-within:not(:has(:focus-visible)),main:not(.awake) nav:focus-within:not(:has(:focus-visible)),main:not(.awake) #dustTools:focus-within:not(:has(:focus-visible)){opacity:0!important}
+
+main.arriving :is(#visit,nav,.tip3d,#sound,#deckMenu){opacity:0!important;pointer-events:none}
+main:not(.awake) #rideExit:not(:focus-visible){opacity:0!important;pointer-events:none}
+#rideExit{transition:opacity .6s}
+
+#sideTrips{position:absolute;z-index:7;display:flex;gap:6px;right:2.3%;bottom:11.8%}
+#sideTrips[hidden]{display:none}
+#sideTrips button,#rideExit{font:clamp(10px,1.08cqw,17px) "Microsoft YaHei";padding:.62em 1.1em;background:#2b1525ad;border:1px solid #ffdeb699;color:#ffe5b1;backdrop-filter:blur(7px)}
+#rideExit{position:absolute;z-index:8;bottom:4%;right:2.3%}
+#sideTrips button:hover,#rideExit:hover{background:#784339}
+#recordShop{box-sizing:border-box;border-radius:0;inset:0;margin:auto;padding:0;width:min(100vw,177.778dvh);height:auto;max-width:100vw;max-height:100dvh;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;outline:0;background:radial-gradient(ellipse at 50% 0,#ae6b3266,transparent 73%),linear-gradient(90deg,#100813f5,transparent 26%,transparent 74%,#100813f5),repeating-linear-gradient(0deg,#0002 0px,transparent 1px 4px),repeating-linear-gradient(0deg,#48251e,#31161a 7%,#180a0f 7.5%,#552720 7.8%);color:#ffe7b3}
+#recordShop::backdrop{background:#09040b}
+#recordShop header{position:absolute;inset:3.5% 0 auto;letter-spacing:.29em;font:bold 2.7cqw KaiTi,"STKaiti",serif;text-shadow:0 0 16px #ff9636}
+#recordShop header span{font:1.22cqw Georgia;letter-spacing:.3em;display:block;margin-top:.5em}
+#recordShop .leaveShop{position:absolute;top:5%;left:3%;border-radius:2em;color:#ffe3b1;background:#1a0b0d88;padding:.6em 1em;z-index:3;font-size:clamp(9px,1.12cqw,16px)}
+#recordShop .sleeves{display:grid;grid-template-columns:repeat(3,1fr);position:absolute;inset:19% 17% 12%;row-gap:2.9cqw}
+.sleeves:before,.sleeves:after{position:absolute;content:"";height:1cqw;border-radius:.25cqw;background:linear-gradient(#edbf85,#995527 26%,#4f2317 48%,#602813);box-shadow:0 1cqw 1.8cqw #0d0105cf,.1cqw -.2cqw .8cqw #ff985433;left:-2%;width:104%;bottom:46%}
+.sleeves:after{bottom:-3%}
+#recordShop .sleeves button{position:relative;place-self:center;border:none;background:transparent;width:16.9cqw;padding:0;display:flex;align-items:center;flex-direction:column;z-index:1}
+.sleeves button:before{content:"";width:12.9cqw;height:12.9cqw;position:absolute;right:0;top:.2cqw;border-radius:50%;background:radial-gradient(circle,#d09236 2%,#a41f28 23%,transparent 24%),repeating-radial-gradient(#0000 0 1px,#ffffff13 2px 3px),conic-gradient(#0e0d14,#605553,#11101a 21%,#110e19 52%,#504648 66%,#0a070e 82%);box-shadow:.24cqw .33cqw .9cqw #160407}
+.sleeves button img{width:13.2cqw;aspect-ratio:1;align-self:flex-start;z-index:1;box-shadow:1px 3px 8px #100101cd;background:#2c1316}
+.sleeves button strong{font:1.19cqw/1.8 KaiTi,serif;letter-spacing:.12em;color:#ffe6bf;width:100%;text-align:left;padding-left:.3em}
+.sleeves button[aria-pressed=true] strong,.sleeves button:hover strong{color:white;text-shadow:0 0 .6cqw #ffbe5e}
+.sleeves button[aria-pressed=true] img,.sleeves button:hover img{outline:.18cqw solid #ffeeca;box-shadow:0 0 1.4cqw #ffbf57aa}
+.sleeves button[aria-pressed=true]:before{animation:vinyl 4s linear infinite}
+@keyframes vinyl{to{transform:rotate(360deg)}}
+#recordShop output{position:absolute;bottom:2.1%;left:5%;right:5%;font:clamp(9px,1.18cqw,18px) "Microsoft YaHei";letter-spacing:.12em}
+#recordShop i{position:absolute;top:0;bottom:0;width:22%;left:0;background:radial-gradient(ellipse at 46% 31%,#ffb34952,transparent 48%)}
+#recordShop i:last-child{left:auto;right:0;transform:scaleX(-1)}
+#recordShop i:before{content:"";position:absolute;left:46%;width:.25cqw;background:#140e0b;height:27%}
+#recordShop i:after{content:"";position:absolute;top:26%;left:28%;width:36%;height:7%;border-radius:85% 85% 14% 14%;background:linear-gradient(80deg,#45271f,#bf8535,#67411e 80%);border-bottom:.59cqw solid #ffefb6;box-shadow:0 1.1cqw 2.46cqw #ffc850,0 2.5cqw 5cqw #ffcb7294}
+@media(max-width:850px),(pointer:coarse){#sideTrips{bottom:14%}#sideTrips button{padding:.46em .75em;font-size:clamp(9px,1.4cqw,14px)}}
+@media(max-width:510px){#sideTrips{bottom:16%}#recordShop .sleeves button strong{font-size:1.55cqw}}
+main:not(.awake) :is(#sideTrips,#returnRoom,#visit,#resume,#journey,#walking,#sound,#deckMenu,nav,#dustTools):not(:focus-visible):not(:has(:focus-visible)){opacity:0!important;pointer-events:none!important}
+
+#phonograph #flipSide{margin-top:12px;font-size:12px;padding:5px 13px}#phonograph #flipSide[hidden]{display:none}#phonograph footer:has(#keepSong:not([hidden])){display:flex}#phonograph #fullSong{margin:12px 0 0 5px;font-size:12px;padding:5px 10px}#recordShop.north{background:transparent;box-shadow:none;touch-action:none;user-select:none;cursor:grab;outline:0;overflow:hidden}
+#recordShop.north::backdrop{background:transparent;backdrop-filter:none}
+#recordShop.north:not(.listOpen) :is(header,.sleeves,i){display:none}
+#recordShop.north.listOpen{background:linear-gradient(#170a0aeb,#321412f5)}
+#recordShop.north.listOpen i{display:none}
+#recordShop.north button:is(.centerView,.catalog,.leaveShop){position:absolute;top:4%;padding:.61em 1em;background:#180b0bd9;color:#ffe5b3;border:1px solid #f5ce8699;border-radius:1.8em;font:clamp(10px,1.1cqw,18px) 'Microsoft YaHei',sans-serif;cursor:pointer}
+#recordShop.north .catalog{right:3%}
+#recordShop.north .centerView{right:max(12.7%,101px)}
+#recordShop.north output{pointer-events:none;bottom:4%;left:50%;right:auto;transform:translateX(-50%);padding:.53em 1.33em;background:#170d09da;border-radius:3em;color:#ffecc5;width:max-content;max-width:61%;font:clamp(10px,1.13cqw,17px)/1.53 'Microsoft YaHei';letter-spacing:.025em}
+#recordShop.north.listOpen output{bottom:.25%;background:none}
+#recordShop.north .indoorStick{display:none;position:absolute;bottom:5%;left:4%;background:#25110778;border:1px solid #ffe1ac87;align-items:center;justify-content:center;border-radius:50%;width:13cqw;height:13cqw;touch-action:none;margin:0}
+.indoorStick b{width:40%;height:40%;border-radius:50%;background:#ffe4bfb5;pointer-events:none}
+@media (pointer:coarse),(max-width:850px){#recordShop.north:not(.listOpen) .indoorStick{display:flex}}
+body:has(#recordShop[open]) main :is(#sound,#returnRoom,#sideTrips,#journey,#skyHint,#walking,#hunt,#starNote,#rideExit,.snow){display:none!important}
+#recordShop.north.listOpen .centerView{display:none}
+@media(max-width:580px){#recordShop.north button:is(.centerView,.catalog,.leaveShop){padding:.38em .6em}#recordShop.north .centerView{right:22%}}
+
+#hunt{position:absolute;top:12%;left:2.3%;z-index:7;font:clamp(10px,1.08cqw,17px) "Microsoft YaHei";color:#ffe3a9;padding:.62em 1em;background:#28152dd9;transition:opacity .5s}
+main:not(.awake) #hunt:not(:focus-visible){opacity:0;pointer-events:none}
+#starNote{position:absolute;top:16%;left:50%;transform:translate(-50%,10px);white-space:nowrap;border-radius:2em;font:clamp(10px,1.35cqw,22px) KaiTi,serif;letter-spacing:.05em;background:#221126dc;color:#ffe3aa;opacity:0;padding:.8em 1.3em;transition:.45s;pointer-events:none;z-index:7}
+#starNote.show{opacity:1;transform:translate(-50%,0)}
+#starJournal{max-height:91dvh;width:min(87vw,456px);padding:0;text-align:left;border-radius:5px;box-shadow:0 15px 80px #160605aa;outline:0;background:linear-gradient(32deg,#ecd5ab,transparent 34%),radial-gradient(ellipse at 25% 0,#fff8ea,#fff3d9 62%,#f1d9b9);color:#56281f;overscroll-behavior:contain}
+#starJournal::backdrop{background:#080217aa;backdrop-filter:blur(5px)}
+#starJournal article{border:1px solid #b88850aa;margin:10px;padding:clamp(15px,4.4vmin,34px)}
+#starJournal small{display:block;color:#ac712d;font:13px Georgia;letter-spacing:.11em;text-align:center}
+#starJournal h2{font:normal clamp(20px,3vmin,26px) KaiTi,STKaiti,serif;margin:.93em 0 .65em;letter-spacing:.06em}
+#starJournal p{font:clamp(15px,2.28vmin,18px)/1.8 KaiTi,STKaiti,serif;margin:.66em 0}
+#starJournal .clues{margin:1em 0 0}
+#starJournal .clues button{width:100%;display:block;border:0;border-top:1px solid #a35b3638;border-radius:0;font:16px/1.65 KaiTi,serif;padding:.52em 0;text-align:left}
+#starJournal .clues b{color:#b8792f}
+#starJournal .clues span{float:right;font-size:13px;padding-top:.13em}
+#starJournal .clues button:disabled{opacity:.48;cursor:default}
+#starJournal .sealClose{position:absolute;right:13px;top:13px;padding:2px 8px;font-size:21px;border:0}
+@media(max-height:500px){#starJournal{width:min(84vw,550px)}#starJournal article{margin:6px;padding:13px 24px}#starJournal h2{margin:.28em 0}#starJournal p{font-size:14px;line-height:1.53;margin:.52em 0}#starJournal .clues button{font-size:14px;padding:.25em 0}#starJournal .clues{margin:0}#hunt{top:16%}}
+
+body{background:#090816}#preview{background:radial-gradient(ellipse,#462139,transparent 70%),radial-gradient(#ffe7bb80 .7px,transparent 1px) 0 0/67px 53px}
+#wxnote{position:fixed;bottom:3%;color:#ffe3bd;font:13px system-ui;letter-spacing:.07em;text-align:center;z-index:300;max-width:94vw}
+@media(orientation:portrait){#openLetter{scale:1.65}#letter.unfold #openLetter{scale:1.1}#wxnote{bottom:16%}body:after{content:'横过手机，观看完整雪景';position:fixed;top:12%;color:#f9dfb9;font:14px system-ui;letter-spacing:.15em;pointer-events:none}}
+</style><script defer src="./zip.js"></script></head><body><main id="preview"></main><div id="wxnote">正在打开贺卡…</div>
+<script>
+(async()=>{
+const note=document.querySelector('#wxnote'),box=document.querySelector('#preview');
+const token=location.hash.slice(1,44);
+if(token.length!==43){note.textContent='请打开完整邀请链接或重新扫描二维码';return}
+if(!window.crypto?.subtle){note.textContent='请点右上角，选择在浏览器中打开';return}
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const k=await crypto.subtle.importKey('raw',decode(token.replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['decrypt']);
+const unlock=data=>crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},k,data.subarray(12));
+const text=new TextDecoder();
+box.innerHTML=text.decode(await unlock(decode('76+N63gJnbny1ap67fCBG20pMrAehMkUyjg5ioTSk8RwQ3MT/vOga00233t84NI9m15hfBN00mMji64BmPSd8jGB9yFgQRuaft+nVGyeoDtecljKLOQ6KgI9NKDSduabwzBDVZ4ubiqBbayw9XbP7/aT5MVLfL9g2FNbh0qjMfpZgaV72IwnF5euxK2I3EzdSS4nZtdYtWMMCy56eb9fQ4GwLE0P6FBznwkHIkdrR2s5ItBIQv/wTgVM8MBXMMQhq9bSSJ52SD/2PA5A+lm6G237g2eFygEUUQHdgx2yXEwy1EZkTjGami6V12D5CBxcexk6/JMaVnFMFs8zbX7pMuIbpoCIKN0Gfa6WwIRGsZnvCJAyi8oXMSom9XEBBF5oFwCqXHAYEhQsnrVVungQkc+kerPlrFzNa9AFB8dCP2TicciI86TVDju70/fza2vX5jkclQQRVOy4hKgeggg6D5juQjevJeUeo4sAzncf9hp9B3RFARPWcxlJNyjwVg7KlqHOoiwNQ+sPUG/+6hN64S8tFSimI2fpbTB5A39rHm812p695lrP3U+93Wcd8TNuqc+5nTP6B2tBjaXxKL9a5w0mGVnjPYWD3GXqQRcLWUriqCw087oDvKzo5JC7Ye92ixuQpD4k6oRC/5uhw9Dwkf50usI9fURnqdcy2PqL4eJgQNSiMiItrKXFM+yhJmVzG7alfap89xLuHHSdqClguFgsPG8ulzIdrGj44kKm+c38Wj2LcRJ4EVook/pvuqIJg0n3hVDglnmDcqvlG44yf+R+FpvlwVghcQ/i36CJ3ITu/TnjHMxy+3qKc56lOygC742g4TVd+Ez+Ood9ecuba5Myb55Tb+QnLkMc19vEL2sGVqH7w4fCfDaX18JffhfALZvlQ8qx3Nq4wef7yn1URGU4fvtXbSWjesMpXxZjCj8BZ6OfK408Vo82T5BPnYxMq4L0iScaFN3+2icWDttnuiIPtFxGwarZwfSxnb6a9+yjK3NA+u1ZSZ/L7PYftkuIzsUlgtvpqZ8WJ7tsu1PRm/AKGzkBuzNVxgC/0PdRufNmZ6LFpQVjMag+m/wpQMhoQ6Sg0K8t7K/B6piW7hSvr46gtC19IJENnTwuha+EEeWOxoZT1uvk4BWq/BXmriM2HEvU7TghynSr33p6KM/fsYRCykCUgV/bfp0D7T0jI7VXRs5YabQdHsjDhYySZJfkVRdhHj1Bm/j0CAobw4BRWBzSvQNyRIoaRwT1xKfu03Zwt2AOwrAr7KzW4O7mPLT0l7AyaNC32axQt1aYwJ9AxwtceiSKPwXPM0VSxx0RnV+x2XFyJi3H591JTOJumcY5zVYeHoHCgjBDuX82FFI=')));
+const assets={};
+async function load(name){
+ for(let i=0;i<3;i++){
+  const abort=new AbortController();let timer;const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>abort.abort(),22000)};
+  try{
+   reset();const r=await fetch('./'+name,{signal:abort.signal});if(!r.ok)throw Error();
+   const blocks=[];let n=0;
+   if(r.body?.getReader){const reader=r.body.getReader();
+    for(;;){const b=await reader.read();if(b.done)break;reset();blocks.push(b.value);n+=b.value.length;
+      if(name==='village.dat')note.textContent=(opened?'正在点亮小镇':'轻点拆信 · 加载中')+' · '+Math.min(99,Math.floor(n*100/1289679))+'%'}
+   }else blocks.push(await r.arrayBuffer());
+   return await unlock(new Uint8Array(await new Blob(blocks).arrayBuffer()))
+  }catch(e){if(i===2)throw e}finally{clearTimeout(timer)}
+ }
+}
+window.snowAsset=name=>assets[name]||(assets[name]=load(name).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mp4'}))).catch(e=>{delete assets[name];throw e}));
+let opened=0;
+const btn=box.querySelector('button');
+const sound=document.createElement('audio');sound.setAttribute('playsinline','');sound.preload='none';
+btn.onclick=()=>{sound.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAACAgICA';sound.play().catch(()=>{});opened=performance.now();btn.disabled=true;btn.parentElement.classList.add('unfold')};
+box.querySelector('#letter').addEventListener('animationend',e=>{if(e.animationName==='leave')e.target.style.animation='none'});
+note.textContent='轻点信封，拆开贺卡';
+const data=await load('village.dat');
+const inflated=window.wxInflate?window.wxInflate(new Uint8Array(data)):await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const t=document.createElement('template');t.innerHTML=text.decode(inflated);
+const scripts=Array.from(t.content.querySelectorAll('script'));scripts.forEach(el=>el.remove());
+if(opened)await new Promise(r=>setTimeout(r,Math.max(0,4200-(performance.now()-opened))));
+document.body.replaceChildren(t.content);
+if(opened)document.querySelector('audio').replaceWith(sound);
+for(const old of scripts){const script=document.createElement('script');script.textContent=old.textContent;document.body.append(script)}
+if(opened){document.querySelector('#openLetter').click();document.querySelector('#letter').dispatchEvent(new AnimationEvent('animationend',{animationName:'leave'}))}
+})().catch(()=>{const n=document.querySelector('#wxnote');if(n){n.textContent='网络中断，点这里重新加载';n.onclick=()=>location.reload()}})
+</script></body></html>
